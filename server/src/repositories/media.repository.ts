@@ -21,6 +21,7 @@ import {
   LogLevel,
 } from 'src/enum.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
+import { readXavcIndex } from 'src/repositories/xavc-index.js';
 import type {
   Bitmap,
   GenerateThumbhashOptions,
@@ -237,7 +238,14 @@ export class MediaRepository {
   Needed for accurate segments, especially when remuxing, seeking and/or VFR is involved.
   Scanning packets for keyframes in JS is much faster than -skip_frame nokey since it avoids decoding the video.
   */
-  probePackets(input: string, streamIndex: number): Promise<VideoPacketInfo | null> {
+  async probePackets(input: string, streamIndex: number): Promise<VideoPacketInfo | null> {
+    if (process.env.IMMICH_XAVC_INDEX === 'true' && streamIndex === 0 && /[.]mp4$/i.test(input)) {
+      const packets = await readXavcIndex(input);
+      if (packets) {
+        return packets;
+      }
+    }
+
     const ffprobe = spawn(
       'ffprobe',
       [

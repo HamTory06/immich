@@ -287,7 +287,19 @@ export class MediaService extends BaseService {
   }
 
   private async generateImageThumbnails(asset: ThumbnailAsset, { image }: SystemConfig, useEdits: boolean = false) {
-    const original = await this.extractOriginalImage(asset, image, useEdits);
+    const preferEmbedded =
+      process.env.IMMICH_ARW_PREVIEW === 'true' &&
+      !useEdits &&
+      !image.extractEmbedded &&
+      !image.fullsize.enabled &&
+      asset.exifInfo.projectionType !== 'EQUIRECTANGULAR' &&
+      /^[1-8]$/.test(String(asset.exifInfo.orientation)) &&
+      /[.]arw$/i.test(asset.originalFileName);
+    const original = preferEmbedded
+      ? await this.extractOriginalImage(asset, { ...image, extractEmbedded: true }).catch(() =>
+          this.extractOriginalImage(asset, image),
+        )
+      : await this.extractOriginalImage(asset, image, useEdits);
     using bitmap = original.bitmap;
     const { generateFullsize, convertFullsize, extracted } = original;
     const { isTransparent } = bitmap;
