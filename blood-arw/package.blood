@@ -1,0 +1,5 @@
+Package {
+    name: "arw"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["arw_preview"] }
+}

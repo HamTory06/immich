@@ -1,0 +1,5 @@
+[tasks.build]
+run = "docker build --output type=local,dest=dist ."
+
+[tasks.test]
+run = "blood check && blood test && blood lint"

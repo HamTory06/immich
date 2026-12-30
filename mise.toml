@@ -5,6 +5,7 @@ config_roots = [
   "packages/plugin-core",
   "server",
   "checksum-worker",
+  "blood-arw",
   "packages/cli",
   "deployment",
   "mobile",

@@ -1,0 +1,88 @@
+namespace arw
+
+@export("arw_preview")
+pub fn preview(data: [u8]) -> u64 {
+    if data.len() < 16 { return 0 }
+    if std.bytes.load_u32_le(data, 0) != 0x002a4949 { return 0 }
+    let pos = std.bytes.load_u32_le(data, 4).to_u64()
+    if pos != 8 { return 0 }
+    let sony = false
+    let best: u64 = 0
+    let size: u64 = 0
+    for page in 0..3 {
+        if pos + 2 > data.len() { return 0 }
+        let count = std.bytes.load_u16_le(data, pos).to_u64()
+        if count == 0 || count > 128 { return 0 }
+        let end = pos + 2 + count * 12
+        if end + 4 > data.len() { return 0 }
+        let offset: u64 = 0
+        let length: u64 = 0
+        let jpeg = false
+        for i in 0..count {
+            let at = pos + 2 + i * 12
+            let tag = std.bytes.load_u16_le(data, at)
+            let kind = std.bytes.load_u16_le(data, at + 2)
+            let n = std.bytes.load_u32_le(data, at + 4)
+            let value = std.bytes.load_u32_le(data, at + 8).to_u64()
+            if page == 0 && tag == 0x10f && kind == 2 && n == 5 && value + 5 <= data.len() {
+                sony = std.bytes.load_u32_le(data, value) == 0x594e4f53 && data[value + 4] == 0
+            }
+            if tag == 0x103 && kind == 3 && n == 1 && value == 7 { jpeg = true }
+            if tag == 0x201 && kind == 4 && n == 1 { offset = value }
+            if tag == 0x202 && kind == 4 && n == 1 { length = value }
+        }
+        if !sony { return 0 }
+        if page == 2 && jpeg && offset >= end + 4 && length > size && length <= 16777216 {
+            best = offset
+        }
+        if length > size { size = length }
+        let next = std.bytes.load_u32_le(data, end).to_u64()
+        if next == 0 {
+            if best == 0 { return 0 }
+            return best * 4294967296 + size
+        }
+        if next <= pos { return 0 }
+        pos = next
+    }
+    0
+}
+
+test "rejects truncated and foreign headers" {
+    assert preview([]) == 0
+    let data: Vec<u8> = Vec.filled(32, 0)
+    assert preview(data) == 0
+}
+
+test "finds a larger Sony JPEG and rejects a cycle or bad make" {
+    let data: Vec<u8> = Vec.filled(160, 0)
+    data.put_u32_le(0, 0x002a4949)
+    data.put_u32_le(4, 8)
+    data.put_u16_le(8, 1)
+    data.put_u16_le(10, 0x010f)
+    data.put_u16_le(12, 2)
+    data.put_u32_le(14, 5)
+    data.put_u32_le(18, 120)
+    data.put_u32_le(120, 0x594e4f53)
+    data.put_u32_le(22, 32)
+    data.put_u16_le(32, 1)
+    data.put_u32_le(46, 56)
+    data.put_u16_le(56, 3)
+    data.put_u16_le(58, 0x103)
+    data.put_u16_le(60, 3)
+    data.put_u32_le(62, 1)
+    data.put_u32_le(66, 7)
+    data.put_u16_le(70, 0x201)
+    data.put_u16_le(72, 4)
+    data.put_u32_le(74, 1)
+    data.put_u32_le(78, 256)
+    data.put_u16_le(82, 0x202)
+    data.put_u16_le(84, 4)
+    data.put_u32_le(86, 1)
+    data.put_u32_le(90, 4096)
+    assert preview(data) == 256 * 4294967296 + 4096
+    data.put_u32_le(94, 8)
+    assert preview(data) == 0
+    data.put_u32_le(94, 0)
+    data.put_u32_le(120, 0)
+    assert preview(data) == 0
+}

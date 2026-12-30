@@ -24,6 +24,7 @@ import {
   VideoContainer,
 } from 'src/enum.js';
 import { AssetJobRepository } from 'src/repositories/asset-job.repository.js';
+import { readArwPreview } from 'src/repositories/blood-arw.js';
 import { BoundingBox } from 'src/repositories/machine-learning.repository.js';
 import { EmbeddedImage } from 'src/repositories/media.repository.js';
 import { BaseService } from 'src/services/base.service.js';
@@ -237,6 +238,11 @@ export class MediaService extends BaseService {
   }
 
   private async extractImage(originalPath: string, minSize: number) {
+    const preview = await readArwPreview(originalPath);
+    if (preview && (await this.getImageSize(preview)) >= minSize) {
+      return { buffer: preview, format: RawExtractedFormat.Jpeg };
+    }
+
     let images: EmbeddedImage[];
     try {
       images = await this.mediaRepository.getEmbeddedImages(originalPath, Object.keys(EMBEDDED_IMAGE_FORMATS));
