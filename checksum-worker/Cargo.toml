@@ -1,0 +1,16 @@
+[package]
+name = "immich_checksum"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "3", default-features = false, features = ["napi8"] }
+napi-derive = "3"
+sha1 = "0.11"
+
+[build-dependencies]
+napi-build = "2"

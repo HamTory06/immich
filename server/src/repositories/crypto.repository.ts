@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { compareSync, hash } from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { createHash, createPublicKey, createVerify, randomBytes, randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { fileChecksum } from 'src/repositories/file-checksum.js';
 
 @Injectable()
 export class CryptoRepository {
@@ -46,13 +46,7 @@ export class CryptoRepository {
   }
 
   hashFile(filepath: string | Buffer): Promise<Buffer> {
-    return new Promise<Buffer>((resolve, reject) => {
-      const hash = createHash('sha1');
-      const stream = createReadStream(filepath);
-      stream.on('error', (error) => reject(error));
-      stream.on('data', (chunk) => hash.update(chunk));
-      stream.on('end', () => resolve(hash.digest()));
-    });
+    return fileChecksum(filepath);
   }
 
   randomBytesAsText(bytes: number) {

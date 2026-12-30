@@ -39,6 +39,13 @@ ENV MISE_TRUSTED_CONFIG_PATHS=/usr/src/app/mise.toml:/usr/src/app/native/mise.to
   CARGO_HOME=/usr/local/cargo
 RUN mise --cd /usr/src/app/native install --locked rust conda:nasm
 
+FROM rust AS checksum-worker
+ENV PATH=/usr/local/cargo/bin:$PATH
+WORKDIR /checksum-worker
+COPY ./checksum-worker/Cargo.toml ./checksum-worker/Cargo.lock ./checksum-worker/build.rs ./
+COPY ./checksum-worker/src ./src
+RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry cargo build --locked --release
+
 FROM rust AS native-compile
 
 ENV PATH=/usr/local/cargo/bin:$PATH
@@ -131,6 +138,7 @@ ENV NODE_ENV=production \
   NVIDIA_VISIBLE_DEVICES=all
 
 COPY --from=server /output/server-pruned ./server
+COPY --from=checksum-worker /checksum-worker/target/release/libimmich_checksum.so ./server/immich-checksum.node
 COPY --from=web /usr/src/app/web/build /build/www
 COPY --from=cli /output/cli-pruned ./cli
 COPY --from=plugins /usr/src/app/packages/plugin-core/dist /build/plugins/immich-plugin-core/dist

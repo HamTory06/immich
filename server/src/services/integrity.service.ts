@@ -24,6 +24,7 @@ import {
   SystemMetadataKey,
 } from 'src/enum.js';
 import type { ArgOf } from 'src/repositories/event.repository.js';
+import { fileChecksum } from 'src/repositories/file-checksum.js';
 import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
 import type {
@@ -498,17 +499,11 @@ export class IntegrityService extends BaseService {
     this.logger.log('Refresh complete.');
   }
 
-  private async checkAssetChecksum(
-    originalPath: string,
-    checksum: Buffer<ArrayBufferLike>,
-    assetId: string,
-    reportId: string | null,
-  ) {
-    const hash = createHash('sha1');
-
-    try {
+  private computeChecksum(path: string) {
+    return fileChecksum(path, async () => {
+      const hash = createHash('sha1');
       await pipeline([
-        this.storageRepository.createPlainReadStream(originalPath),
+        this.storageRepository.createPlainReadStream(path),
         new Writable({
           write(chunk, _encoding, callback) {
             hash.update(chunk);
@@ -516,8 +511,19 @@ export class IntegrityService extends BaseService {
           },
         }),
       ]);
+      return hash.digest();
+    });
+  }
 
-      if (checksum.equals(hash.digest())) {
+  private async checkAssetChecksum(
+    originalPath: string,
+    checksum: Buffer<ArrayBufferLike>,
+    assetId: string,
+    reportId: string | null,
+  ) {
+    try {
+      const actual = await this.computeChecksum(originalPath);
+      if (checksum.equals(actual)) {
         if (reportId) {
           await this.integrityRepository.deleteById(reportId);
         }
@@ -625,26 +631,15 @@ export class IntegrityService extends BaseService {
           return reportId;
         }
 
-        const hash = createHash('sha1');
-
         try {
-          await pipeline([
-            this.storageRepository.createPlainReadStream(path),
-            new Writable({
-              write(chunk, _encoding, callback) {
-                hash.update(chunk);
-                callback();
-              },
-            }),
-          ]);
+          const actual = await this.computeChecksum(path);
+          if (Buffer.from(checksum, 'hex').equals(actual)) {
+            return reportId;
+          }
         } catch (error) {
           if ((error as { code?: string }).code === 'ENOENT') {
             return reportId;
           }
-        }
-
-        if (Buffer.from(checksum, 'hex').equals(hash.digest())) {
-          return reportId;
         }
       }),
     );

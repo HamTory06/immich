@@ -1,0 +1,14 @@
+[tasks.compile]
+run = """
+cargo build --release --locked
+temp=$(mktemp ../server/immich-checksum.XXXXXX.node)
+install -m 755 target/release/libimmich_checksum.so "$temp"
+mv -f "$temp" ../server/immich-checksum.node
+"""
+
+[tasks.check]
+run = "cargo fmt --check && cargo clippy --locked --release -- -D warnings"
+
+[tasks.bench]
+depends = ["compile"]
+run = "node benchmark.mjs"
