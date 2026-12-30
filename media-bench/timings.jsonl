@@ -1,0 +1,112 @@
+{"series": "initial", "i": 0, "mode": "path", "ms": 12927, "read": [0, 0, 0], "decode": [10708, 10965, 12883]}
+{"series": "initial", "i": 0, "mode": "read", "ms": 510, "read": [9, 9, 9], "decode": [431, 437, 440]}
+{"series": "initial", "i": 3, "mode": "read", "ms": 10364, "read": [7667, 7669, 9713], "decode": [434, 865, 607]}
+{"series": "initial", "i": 3, "mode": "path", "ms": 1025, "read": [0, 0, 0], "decode": [838, 967, 971]}
+{"series": "initial", "i": 6, "mode": "read", "ms": 4606, "read": [3568, 3837, 3569], "decode": [689, 603, 985]}
+{"series": "initial", "i": 6, "mode": "path", "ms": 674, "read": [0, 0, 0], "decode": [476, 573, 635]}
+{"series": "initial", "i": 9, "mode": "path", "ms": 11152, "read": [0, 0, 0], "decode": [7130, 7892, 11115]}
+{"series": "initial", "i": 9, "mode": "read", "ms": 645, "read": [6, 4, 4], "decode": [522, 564, 599]}
+{"series": "initial", "i": 12, "mode": "path", "ms": 11999, "read": [0, 0, 0], "decode": [8139, 10543, 11969]}
+{"series": "initial", "i": 12, "mode": "read", "ms": 483, "read": [4, 6, 4], "decode": [366, 417, 442]}
+{"series": "initial", "i": 15, "mode": "read", "ms": 7474, "read": [4814, 4814, 6967], "decode": [309, 455, 474]}
+{"series": "initial", "i": 15, "mode": "path", "ms": 500, "read": [0, 0, 0], "decode": [334, 445, 470]}
+{"series": "initial", "i": 18, "mode": "read", "ms": 6091, "read": [4555, 4555, 5397], "decode": [400, 871, 619]}
+{"series": "initial", "i": 18, "mode": "path", "ms": 864, "read": [0, 0, 0], "decode": [631, 652, 803]}
+{"series": "initial", "i": 21, "mode": "path", "ms": 9309, "read": [0, 0, 0], "decode": [5730, 8987, 9273]}
+{"series": "initial", "i": 21, "mode": "read", "ms": 754, "read": [10, 15, 10], "decode": [568, 579, 677]}
+{"series": "prefetch", "i": 0, "mode": "read", "ms": 4896, "decode": [3274, 3695, 4868]}
+{"series": "prefetch", "i": 0, "mode": "path", "ms": 425, "decode": [246, 309, 394]}
+{"series": "prefetch", "i": 3, "mode": "path", "ms": 6331, "decode": [5102, 5795, 6304]}
+{"series": "prefetch", "i": 3, "mode": "read", "ms": 384, "decode": [208, 211, 359]}
+{"series": "prefetch", "i": 6, "mode": "path", "ms": 7132, "decode": [2575, 5621, 7104]}
+{"series": "prefetch", "i": 6, "mode": "read", "ms": 417, "decode": [359, 360, 367]}
+{"series": "prefetch", "i": 9, "mode": "read", "ms": 4888, "decode": [3491, 3773, 4859]}
+{"series": "prefetch", "i": 9, "mode": "path", "ms": 439, "decode": [333, 337, 415]}
+{"series": "prefetch", "i": 12, "mode": "read", "ms": 4839, "decode": [4115, 4302, 4812]}
+{"series": "prefetch", "i": 12, "mode": "path", "ms": 546, "decode": [487, 491, 499]}
+{"series": "prefetch", "i": 15, "mode": "path", "ms": 6368, "decode": [5527, 5696, 6334]}
+{"series": "prefetch", "i": 15, "mode": "read", "ms": 584, "decode": [473, 489, 501]}
+{"series": "prefetch", "i": 18, "mode": "path", "ms": 7589, "decode": [4646, 7380, 7557]}
+{"series": "prefetch", "i": 18, "mode": "read", "ms": 455, "decode": [356, 360, 361]}
+{"series": "prefetch", "i": 21, "mode": "read", "ms": 4673, "decode": [3554, 3753, 4634]}
+{"series": "prefetch", "i": 21, "mode": "path", "ms": 1011, "decode": [760, 773, 899]}
+{"series": "prefetch", "i": 24, "mode": "read", "ms": 4943, "decode": [3499, 3914, 4808]}
+{"series": "prefetch", "i": 24, "mode": "path", "ms": 710, "decode": [537, 543, 681]}
+{"series": "prefetch", "i": 27, "mode": "path", "ms": 6443, "decode": [5021, 5540, 6377]}
+{"series": "prefetch", "i": 27, "mode": "read", "ms": 854, "decode": [747, 782, 808]}
+{"series": "prefetch", "i": 30, "mode": "path", "ms": 7847, "decode": [5741, 6812, 7812]}
+{"series": "prefetch", "i": 30, "mode": "read", "ms": 438, "decode": [362, 399, 403]}
+{"series": "prefetch", "i": 33, "mode": "read", "ms": 4828, "decode": [2897, 3243, 4798]}
+{"series": "prefetch", "i": 33, "mode": "path", "ms": 424, "decode": [368, 372, 380]}
+{"series": "threads", "i": 0, "mode": "path", "ms": 538, "decode": [464, 467, 489], "threads": 1}
+{"series": "threads", "i": 3, "mode": "path", "ms": 564, "decode": [478, 482, 507], "threads": 1}
+{"series": "threads", "i": 6, "mode": "path", "ms": 503, "decode": [425, 441, 442], "threads": 1}
+{"series": "threads", "i": 9, "mode": "path", "ms": 390, "decode": [313, 344, 346], "threads": 1}
+{"series": "threads", "i": 0, "mode": "path", "ms": 503, "decode": [426, 453, 453], "threads": 2}
+{"series": "threads", "i": 3, "mode": "path", "ms": 420, "decode": [365, 376, 378], "threads": 2}
+{"series": "threads", "i": 6, "mode": "path", "ms": 291, "decode": [232, 239, 245], "threads": 2}
+{"series": "threads", "i": 9, "mode": "path", "ms": 269, "decode": [205, 227, 232], "threads": 2}
+{"series": "threads", "i": 0, "mode": "path", "ms": 406, "decode": [339, 353, 355], "threads": 4}
+{"series": "threads", "i": 3, "mode": "path", "ms": 393, "decode": [318, 350, 366], "threads": 4}
+{"series": "threads", "i": 6, "mode": "path", "ms": 296, "decode": [238, 246, 252], "threads": 4}
+{"series": "threads", "i": 9, "mode": "path", "ms": 308, "decode": [192, 253, 265], "threads": 4}
+{"series": "threads", "i": 0, "mode": "path", "ms": 415, "decode": [341, 354, 383], "threads": 3}
+{"series": "threads", "i": 3, "mode": "path", "ms": 430, "decode": [365, 389, 393], "threads": 3}
+{"series": "threads", "i": 6, "mode": "path", "ms": 291, "decode": [226, 232, 264], "threads": 3}
+{"series": "threads", "i": 9, "mode": "path", "ms": 289, "decode": [218, 223, 251], "threads": 3}
+{"series": "threads", "i": 0, "mode": "path", "ms": 486, "decode": [422, 424, 448], "threads": 3}
+{"series": "threads", "i": 3, "mode": "path", "ms": 395, "decode": [327, 342, 365], "threads": 3}
+{"series": "threads", "i": 6, "mode": "path", "ms": 353, "decode": [256, 286, 293], "threads": 3}
+{"series": "threads", "i": 9, "mode": "path", "ms": 403, "decode": [329, 348, 379], "threads": 3}
+{"series": "threads", "i": 0, "mode": "path", "ms": 426, "decode": [355, 382, 382], "threads": 4}
+{"series": "threads", "i": 3, "mode": "path", "ms": 407, "decode": [322, 346, 382], "threads": 4}
+{"series": "threads", "i": 6, "mode": "path", "ms": 274, "decode": [210, 224, 248], "threads": 4}
+{"series": "threads", "i": 9, "mode": "path", "ms": 307, "decode": [208, 253, 257], "threads": 4}
+{"series": "threads", "i": 0, "mode": "path", "ms": 449, "decode": [379, 388, 394], "threads": 2}
+{"series": "threads", "i": 3, "mode": "path", "ms": 756, "decode": [566, 673, 676], "threads": 2}
+{"series": "threads", "i": 6, "mode": "path", "ms": 662, "decode": [531, 543, 620], "threads": 2}
+{"series": "threads", "i": 9, "mode": "path", "ms": 331, "decode": [274, 274, 287], "threads": 2}
+{"series": "threads", "i": 0, "mode": "path", "ms": 483, "decode": [420, 428, 428], "threads": 1}
+{"series": "threads", "i": 3, "mode": "path", "ms": 500, "decode": [438, 449, 466], "threads": 1}
+{"series": "threads", "i": 6, "mode": "path", "ms": 369, "decode": [309, 310, 311], "threads": 1}
+{"series": "threads", "i": 9, "mode": "path", "ms": 340, "decode": [271, 299, 300], "threads": 1}
+{"series": "threads", "i": 0, "mode": "path", "ms": 424, "decode": [349, 372, 374], "threads": 4}
+{"series": "threads", "i": 3, "mode": "path", "ms": 411, "decode": [338, 339, 376], "threads": 4}
+{"series": "threads", "i": 6, "mode": "path", "ms": 436, "decode": [327, 331, 337], "threads": 4}
+{"series": "threads", "i": 9, "mode": "path", "ms": 441, "decode": [339, 382, 389], "threads": 4}
+{"series": "threads", "i": 0, "mode": "path", "ms": 508, "decode": [441, 443, 454], "threads": 1}
+{"series": "threads", "i": 3, "mode": "path", "ms": 486, "decode": [422, 429, 447], "threads": 1}
+{"series": "threads", "i": 6, "mode": "path", "ms": 359, "decode": [303, 307, 307], "threads": 1}
+{"series": "threads", "i": 9, "mode": "path", "ms": 334, "decode": [263, 296, 295], "threads": 1}
+{"series": "threads", "i": 0, "mode": "path", "ms": 424, "decode": [355, 371, 398], "threads": 3}
+{"series": "threads", "i": 3, "mode": "path", "ms": 394, "decode": [333, 346, 361], "threads": 3}
+{"series": "threads", "i": 6, "mode": "path", "ms": 447, "decode": [333, 378, 385], "threads": 3}
+{"series": "threads", "i": 9, "mode": "path", "ms": 296, "decode": [221, 254, 263], "threads": 3}
+{"series": "threads", "i": 0, "mode": "path", "ms": 484, "decode": [404, 414, 437], "threads": 2}
+{"series": "threads", "i": 3, "mode": "path", "ms": 421, "decode": [366, 376, 377], "threads": 2}
+{"series": "threads", "i": 6, "mode": "path", "ms": 310, "decode": [251, 254, 263], "threads": 2}
+{"series": "threads", "i": 9, "mode": "path", "ms": 344, "decode": [229, 286, 298], "threads": 2}
+{"series": "combined", "i": 0, "mode": "path", "ms": 15897, "decode": [11407, 12877, 14558], "pass": 0}
+{"series": "combined", "i": 3, "mode": "path", "ms": 10650, "decode": [7010, 7211, 7607], "pass": 0}
+{"series": "combined", "i": 6, "mode": "path", "ms": 13662, "decode": [7062, 8843, 11614], "pass": 0}
+{"series": "combined", "i": 9, "mode": "path", "ms": 6501, "decode": [399, 413, 306], "pass": 0}
+{"series": "combined", "i": 12, "mode": "path", "ms": 6634, "decode": [313, 302, 344], "pass": 0}
+{"series": "combined", "i": 15, "mode": "path", "ms": 5549, "decode": [397, 451, 306], "pass": 0}
+{"series": "combined", "i": 0, "mode": "read", "ms": 9112, "decode": [4757, 4923, 5120], "pass": 0}
+{"series": "combined", "i": 3, "mode": "read", "ms": 10217, "decode": [3891, 4193, 5178], "pass": 0}
+{"series": "combined", "i": 6, "mode": "read", "ms": 9743, "decode": [3308, 4657, 5050], "pass": 0}
+{"series": "combined", "i": 9, "mode": "read", "ms": 6829, "decode": [197, 205, 194], "pass": 0}
+{"series": "combined", "i": 12, "mode": "read", "ms": 6406, "decode": [195, 192, 170], "pass": 0}
+{"series": "combined", "i": 15, "mode": "read", "ms": 6646, "decode": [163, 176, 191], "pass": 0}
+{"series": "combined", "i": 0, "mode": "path", "ms": 4377, "decode": [1133, 1183, 1217], "pass": 1}
+{"series": "combined", "i": 3, "mode": "path", "ms": 6062, "decode": [583, 617, 729], "pass": 1}
+{"series": "combined", "i": 6, "mode": "path", "ms": 4379, "decode": [520, 546, 551], "pass": 1}
+{"series": "combined", "i": 9, "mode": "path", "ms": 5372, "decode": [340, 343, 354], "pass": 1}
+{"series": "combined", "i": 12, "mode": "path", "ms": 4420, "decode": [333, 345, 349], "pass": 1}
+{"series": "combined", "i": 15, "mode": "path", "ms": 3819, "decode": [374, 430, 443], "pass": 1}
+{"series": "combined", "i": 0, "mode": "read", "ms": 4288, "decode": [845, 896, 976], "pass": 1}
+{"series": "combined", "i": 3, "mode": "read", "ms": 4328, "decode": [832, 1013, 1062], "pass": 1}
+{"series": "combined", "i": 6, "mode": "read", "ms": 6160, "decode": [761, 837, 857], "pass": 1}
+{"series": "combined", "i": 9, "mode": "read", "ms": 6546, "decode": [231, 244, 234], "pass": 1}
+{"series": "combined", "i": 12, "mode": "read", "ms": 6305, "decode": [216, 238, 250], "pass": 1}
+{"series": "combined", "i": 15, "mode": "read", "ms": 4788, "decode": [245, 270, 268], "pass": 1}

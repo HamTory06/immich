@@ -1,0 +1,12 @@
+{"series": "arw-repeat", "mode": "path", "ms": 6440, "decode": [446, 476, 524], "part": 0, "idx": 18}
+{"series": "arw-repeat", "mode": "path", "ms": 5608, "decode": [334, 331, 347], "part": 0, "idx": 24}
+{"series": "arw-repeat", "mode": "path", "ms": 6007, "decode": [337, 350, 368], "part": 0, "idx": 30}
+{"series": "arw-repeat", "mode": "path", "ms": 5170, "decode": [322, 351, 338], "part": 1, "idx": 21}
+{"series": "arw-repeat", "mode": "path", "ms": 6848, "decode": [338, 343, 353], "part": 1, "idx": 27}
+{"series": "arw-repeat", "mode": "path", "ms": 6565, "decode": [336, 341, 342], "part": 1, "idx": 33}
+{"series": "arw-repeat", "mode": "read", "ms": 4148, "decode": [232, 239, 257], "part": 0, "idx": 21}
+{"series": "arw-repeat", "mode": "read", "ms": 4348, "decode": [220, 219, 242], "part": 0, "idx": 27}
+{"series": "arw-repeat", "mode": "read", "ms": 3688, "decode": [233, 267, 280], "part": 0, "idx": 33}
+{"series": "arw-repeat", "mode": "read", "ms": 5326, "decode": [401, 437, 438], "part": 1, "idx": 18}
+{"series": "arw-repeat", "mode": "read", "ms": 5403, "decode": [193, 225, 242], "part": 1, "idx": 24}
+{"series": "arw-repeat", "mode": "read", "ms": 3727, "decode": [443, 465, 471], "part": 1, "idx": 30}

@@ -21,6 +21,7 @@ import {
   LogLevel,
 } from 'src/enum.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
+import { readNasJpeg } from 'src/repositories/nas-jpeg.js';
 import { readXavcIndex } from 'src/repositories/xavc-index.js';
 import type {
   Bitmap,
@@ -147,7 +148,8 @@ export class MediaRepository {
   }
 
   async decodeImage(input: string | Buffer, options: Decode): Promise<Bitmap> {
-    const bitmap = await decodeImage(input, options);
+    const jpeg = typeof input === 'string' && options.size ? await readNasJpeg(input) : undefined;
+    const bitmap = await decodeImage(jpeg ?? input, options);
     // the pixels are outside the JS heap, so they are freed by scope rather than left to the garbage collector
     return Object.assign(bitmap, { [Symbol.dispose]: () => bitmap.close() });
   }

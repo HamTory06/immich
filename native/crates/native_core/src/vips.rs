@@ -38,8 +38,12 @@ pub fn init() -> Result<()> {
             Vips::init("immich").map_err(|error| error.to_string())?;
             // Its cache would keep each decoded file in memory until the next one is opened.
             Vips::cache_set_max(0);
-            // One thread per image, as with sharp; jobs running side by side are the parallelism.
-            Vips::concurrency_set(1);
+            let threads = std::env::var("IMMICH_VIPS_THREADS")
+                .ok()
+                .and_then(|value| value.parse::<i32>().ok())
+                .filter(|value| (1..=4).contains(value))
+                .unwrap_or(1);
+            Vips::concurrency_set(threads);
             // SAFETY: libvips is initialised and the setter takes a plain flag.
             unsafe { vips_unlimited_set(1) };
             Ok(())
