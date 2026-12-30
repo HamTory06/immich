@@ -595,6 +595,21 @@ export class PersonRepository {
   }
 
   @GenerateSql({ params: [{ ownerId: DummyValue.UUID, personGroupId: DummyValue.UUID }] })
+  async hasGroupInSameAsset(faceId: string, personGroupId: string) {
+    const other = await this.db
+      .selectFrom('asset_face as target')
+      .innerJoin('asset_face as other', 'other.assetId', 'target.assetId')
+      .select('other.id')
+      .where('target.id', '=', faceId)
+      .where('other.id', '!=', faceId)
+      .where('other.personGroupId', '=', personGroupId)
+      .where('other.deletedAt', 'is', null)
+      .where('other.isVisible', '=', true)
+      .limit(1)
+      .executeTakeFirst();
+    return !!other;
+  }
+
   getGroupForRecognition({ ownerId, personGroupId }: PersonId) {
     return this.db
       .selectFrom('person')

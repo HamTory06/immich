@@ -700,6 +700,11 @@ export class PersonService extends BaseService {
         personGroupId = matchWithPerson?.personGroupId ?? undefined;
       }
 
+      if (personGroupId && (await this.personRepository.hasGroupInSameAsset(id, personGroupId))) {
+        this.logger.debug(`Skipping automatic assignment of face ${id} to a group already in this asset`);
+        return JobStatus.Skipped;
+      }
+
       if (!personGroupId && isCore) {
         const group = await this.personRepository.createGroup(ownerId);
         personGroupId = group.id;

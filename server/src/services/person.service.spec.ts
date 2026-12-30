@@ -1702,6 +1702,10 @@ describe(PersonService.name, () => {
   });
 
   describe('handleRecognizeFaces', () => {
+    beforeEach(() => {
+      mocks.person.hasGroupInSameAsset.mockResolvedValue(false);
+    });
+
     it('should fail if face does not exist', async () => {
       expect(await sut.handleRecognizeFaces({ id: 'unknown-face' })).toBe(JobStatus.Failed);
 
@@ -1728,6 +1732,21 @@ describe(PersonService.name, () => {
 
       expect(mocks.person.reassignFaces).not.toHaveBeenCalled();
       expect(mocks.person.create).not.toHaveBeenCalled();
+    });
+
+    it('keeps conflicting faces in a single asset unassigned', async () => {
+      const asset = AssetFactory.create();
+      const face = AssetFaceFactory.create({ assetId: asset.id });
+      const match = AssetFaceFactory.from().person({ ownerId: asset.ownerId }).build();
+      mocks.systemMetadata.get.mockResolvedValue({ machineLearning: { facialRecognition: { minFaces: 1 } } });
+      mocks.person.getFaceForFacialRecognitionJob.mockResolvedValue(getForFacialRecognitionJob(face, asset));
+      mocks.search.searchFaces.mockResolvedValue([getForFaceSearch(face, 0), getForFaceSearch(match, 0.2)]);
+      mocks.person.hasGroupInSameAsset.mockResolvedValue(true);
+
+      await expect(sut.handleRecognizeFaces({ id: face.id })).resolves.toBe(JobStatus.Skipped);
+      expect(mocks.person.hasGroupInSameAsset).toHaveBeenCalledWith(face.id, match.person!.personGroupId);
+      expect(mocks.person.createGroup).not.toHaveBeenCalled();
+      expect(mocks.person.reassignFaces).not.toHaveBeenCalled();
     });
 
     it('should match existing person', async () => {
