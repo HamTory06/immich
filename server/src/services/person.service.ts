@@ -52,6 +52,7 @@ import { PersonUserTable } from 'src/schema/tables/person-user.table.js';
 import { BaseService } from 'src/services/base.service.js';
 import type { JobItem, JobOf } from 'src/types.js';
 import { getDimensions, getMyPartnerIds } from 'src/utils/asset.util.js';
+import { chooseFaceGroup } from 'src/utils/face-consensus.js';
 import { ImmichFileResponse } from 'src/utils/file.js';
 import { isHttpException } from 'src/utils/logger.js';
 import { mimeTypes } from 'src/utils/mime-types.js';
@@ -661,43 +662,59 @@ export class PersonService extends BaseService {
       }
 
       const { ownerId, clusterGroupId } = face.asset;
+      const consensus = process.env.IMMICH_FACE_CONSENSUS === 'true';
+      const { minFaces, maxDistance } = machineLearning.facialRecognition;
       const matches = await this.searchRepository.searchFaces({
         clusterGroupId,
         embedding: face.faceSearch.embedding,
         maxDistance: machineLearning.facialRecognition.maxDistance,
-        numResults: machineLearning.facialRecognition.minFaces,
+        numResults: consensus ? Math.max(minFaces, 13) : minFaces,
+        ...(consensus && { consensus }),
         minBirthDate: new Date(face.asset.fileCreatedAt),
       });
 
       // `matches` also includes the face itself
-      if (machineLearning.facialRecognition.minFaces > 1 && matches.length <= 1) {
+      const source = matches.find((candidate) => candidate.id === id)?.assetId;
+      if (consensus && !source) {
+        return JobStatus.Skipped;
+      }
+      const support = consensus ? new Set(matches.map((candidate) => candidate.assetId)).size : matches.length;
+      if (minFaces > 1 && support <= 1) {
         this.logger.debug(`Face ${id} only matched the face itself, skipping`);
         return JobStatus.Skipped;
       }
 
       this.logger.debug(`Face ${id} has ${matches.length} matches`);
 
-      const isCore =
-        matches.length >= machineLearning.facialRecognition.minFaces &&
-        face.asset.visibility === AssetVisibility.Timeline;
+      const isCore = support >= minFaces && face.asset.visibility === AssetVisibility.Timeline;
       if (!isCore && !deferred) {
         this.logger.debug(`Deferring non-core face ${id} for later processing`);
         await this.jobRepository.queue({ name: JobName.FacialRecognition, data: { id, deferred: true } });
         return JobStatus.Skipped;
       }
 
+      let candidates = matches;
       let personGroupId = matches.find((match) => match.personGroupId)?.personGroupId;
       if (!personGroupId) {
-        const [matchWithPerson] = await this.searchRepository.searchFaces({
+        candidates = await this.searchRepository.searchFaces({
           clusterGroupId,
           embedding: face.faceSearch.embedding,
           maxDistance: machineLearning.facialRecognition.maxDistance,
-          numResults: 1,
+          numResults: consensus ? 12 : 1,
+          ...(consensus && { consensus }),
           hasPerson: true,
           minBirthDate: new Date(face.asset.fileCreatedAt),
         });
 
-        personGroupId = matchWithPerson?.personGroupId ?? undefined;
+        personGroupId = candidates[0]?.personGroupId ?? undefined;
+      }
+
+      if (consensus && source && personGroupId) {
+        const choice = chooseFaceGroup(candidates, source, maxDistance);
+        if (choice.state !== 'match') {
+          return JobStatus.Skipped;
+        }
+        personGroupId = choice.group;
       }
 
       if (personGroupId && (await this.personRepository.hasGroupInSameAsset(id, personGroupId))) {

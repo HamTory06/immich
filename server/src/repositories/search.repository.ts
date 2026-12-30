@@ -175,12 +175,14 @@ export type LargeAssetSearchOptions = AssetSearchOptions & { minFileSize?: numbe
 export interface FaceEmbeddingSearch extends Omit<SearchEmbeddingOptions, 'userIds'> {
   clusterGroupId: string;
   hasPerson?: boolean;
+  consensus?: boolean;
   numResults: number;
   maxDistance: number;
   minBirthDate?: Date | null;
 }
 
 export interface FaceSearchResult {
+  assetId?: string;
   distance: number;
   id: string;
   personGroupId: string | null;
@@ -362,7 +364,15 @@ export class SearchRepository {
       },
     ],
   })
-  searchFaces({ clusterGroupId, embedding, numResults, maxDistance, hasPerson, minBirthDate }: FaceEmbeddingSearch) {
+  searchFaces({
+    clusterGroupId,
+    embedding,
+    numResults,
+    maxDistance,
+    hasPerson,
+    minBirthDate,
+    consensus,
+  }: FaceEmbeddingSearch) {
     return this.db.transaction().execute(async (trx) => {
       await sql`set local vchordrq.probes = ${sql.lit(probes[VectorIndex.Face])}`.execute(trx);
       return await trx
@@ -380,6 +390,13 @@ export class SearchRepository {
               eb.selectFrom('user').select('user.id').where('user.clusterGroupId', '=', clusterGroupId),
             )
             .where('asset.deletedAt', 'is', null)
+            .$if(!!consensus, (qb) =>
+              qb
+                .select('asset_face.assetId')
+                .where('asset_face.isVisible', '=', true)
+                .where('asset_face.deletedAt', 'is', null)
+                .where('asset.isOffline', '=', false),
+            )
             .$if(!!hasPerson, (qb) => qb.where('asset_face.personGroupId', 'is not', null))
             .$if(!!minBirthDate, (qb) =>
               qb.where((eb) =>

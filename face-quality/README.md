@@ -14,3 +14,23 @@ The query considers untouched, unnamed people with no portrait, birthday, favori
 Changing the representative requires a single group occurrence in the photo, cosine distance at most 0.4 to the previous face, a minimum face size and a quality margin. If no change qualifies, the existing eligible face can still get a thumbnail. Unresolved groups stay untouched. This tool does not reassign faces or re-cluster the library.
 
 The publisher uses an exclusive file create and checks the previous face and update ID before writing the person row. To reverse a batch, consult its journal and restore the previous face only for rows whose current owner, group, version, face and thumbnail still match that journal. A later user edit takes precedence. The publisher never overwrites an existing thumbnail. Normal Immich thumbnail jobs can later regenerate the image from the selected face.
+
+## Conservative automatic recognition
+
+Set `IMMICH_FACE_CONSENSUS=true` on the server to enable the stricter matcher. The default remains off. Manual assignments and existing group membership are outside this code path.
+
+The matcher counts distinct assets toward the configured minimum. It checks up to twelve neighbors beyond the target at the default settings and filters out offline assets, deleted faces and invisible faces. Existing cluster, birth-date and deletion constraints still apply. The nearest candidate must beat the nearest competing group by 0.02. Beyond cosine distance 0.35 it also needs a second asset supporting that group ahead of the rival. The configured distance limit still caps the search. Ambiguous matches are left unassigned. The same-asset guard remains in place.
+
+### Read-only evaluation
+
+The test hid the group of each target, reused the deployed search and recognition methods with writes replaced by an in-memory recorder, and kept PostgreSQL read-only. The comparison used 32 VectorChord probes, buffalo_l, minimum 5 and maximum distance 0.4. The sample included visible, assigned machine-learning faces in groups with at least five faces. Up to two faces per unnamed group and 100 per named group were sampled by a stable hash. The 2,810 targets in the comparison were separate from the 2,845 used to select thresholds. Groups themselves were not held out. The reference labels are existing Immich groups and may contain mistakes.
+
+| Prediction on the held-out faces | Original | Conservative |
+|---|---:|---:|
+| Same existing group | 2,235 | 2,086 |
+| Different existing group | 50 | 23 |
+| No existing group selected | 525 | 701 |
+
+Agreement among predictions rose from 97.81% to 98.91%. Coverage fell from 81.32% to 75.05%. This is an internal consistency check. It cannot establish true recognition accuracy without independently labeled data.
+
+Run `replay.mjs` with `node --input-type=module -e` in a separate test process from the built server directory. Supply a private JSON array on stdin containing the target face ID in `id` and its current group ID in `g`. The replay exits if a group has changed. Keep IDs, embeddings, crops and credentials out of version control.
