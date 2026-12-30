@@ -1,0 +1,5 @@
+Package {
+    name: "hashbench"
+    version: "0.1.0"
+    entry: "hashbench.main"
+}

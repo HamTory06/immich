@@ -1,0 +1,45 @@
+namespace arw
+
+@export("jpeg_size")
+pub fn jpeg_size(data: [u8]) -> u32 {
+    if data.len() < 4 || std.bytes.load_u16_be(data, 0) != 0xffd8 { return 0 }
+    let at: u64 = 2
+    while at + 4 <= data.len() {
+        if data[at] != 255 { return 0 }
+        let marker = data[at + 1]
+        if marker == 255 {
+            at += 1
+            continue
+        }
+        let length = std.bytes.load_u16_be(data, at + 2).to_u64()
+        if length < 2 || at + 2 + length > data.len() { return 0 }
+        if marker == 0xc0 || marker == 0xc2 {
+            if length < 11 || data[at + 4] != 8 { return 0 }
+            let components = data[at + 9].to_u64()
+            if (components != 1 && components != 3) || length != 8 + 3 * components { return 0 }
+            let height = std.bytes.load_u16_be(data, at + 5).to_u32()
+            let width = std.bytes.load_u16_be(data, at + 7).to_u32()
+            if width == 0 || height == 0 { return 0 }
+            return width * 65536 + height
+        }
+        if !(marker >= 0xe0 && marker <= 0xef) && marker != 0xfe && marker != 0xdb && marker != 0xc4 && marker != 0xdd {
+            return 0
+        }
+        at += length + 2
+    }
+    0
+}
+
+test "reads dimensions past APP data and marker padding" {
+    assert jpeg_size([255,216,255,225,0,4,255,192,255,255,194,0,11,8,1,2,2,1,1,1,17,0]) == 513 * 65536 + 258
+    assert jpeg_size([255,216,255,192,0,11,8,0,4,0,5,1,1,17,0]) == 5 * 65536 + 4
+}
+
+test "declines malformed and unsupported headers" {
+    assert jpeg_size([]) == 0
+    assert jpeg_size([255,216,255,224,0,0]) == 0
+    assert jpeg_size([255,216,255,224,255,255]) == 0
+    assert jpeg_size([255,216,255,192,0,11,8,0,4,0,5,1]) == 0
+    assert jpeg_size([255,216,255,192,0,11,8,0,0,0,5,1,1,17,0]) == 0
+    assert jpeg_size([255,216,255,218,0,2,255,192,0,11,8,0,4,0,5,1,1,17,0]) == 0
+}

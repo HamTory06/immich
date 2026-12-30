@@ -24,7 +24,7 @@ import {
   VideoContainer,
 } from 'src/enum.js';
 import { AssetJobRepository } from 'src/repositories/asset-job.repository.js';
-import { readArwPreview } from 'src/repositories/blood-arw.js';
+import { jpegDimensions, readArwPreview } from 'src/repositories/blood-arw.js';
 import { BoundingBox } from 'src/repositories/machine-learning.repository.js';
 import { EmbeddedImage } from 'src/repositories/media.repository.js';
 import { BaseService } from 'src/services/base.service.js';
@@ -781,7 +781,7 @@ export class MediaService extends BaseService {
 
   private async getImageSize(image: Buffer) {
     try {
-      const { width, height } = await this.mediaRepository.getImageMetadata(image);
+      const { width, height } = jpegDimensions(image) ?? (await this.mediaRepository.getImageMetadata(image));
       return Math.min(width, height);
     } catch (error) {
       this.logger.debug(`Could not read embedded image dimensions: ${error}`);

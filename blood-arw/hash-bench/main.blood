@@ -1,0 +1,45 @@
+namespace hashbench
+
+fn checksum(path: str) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let file = std.sys.Fs.open(path, .Read)?
+    defer { std.sys.Fs.close_quiet(move file) }
+    let buffer = std.bytes.Bytes.with_capacity(262144)
+    let hash = std.crypto.Sha1.new()
+    let offset: u64 = 0
+    loop {
+        buffer.clear()
+        let count = std.sys.Fs.read_at(file, offset, 262144, mut buffer)?
+        if count == 0 { break }
+        hash.update(buffer.view_of())
+        offset += count
+    }
+    let digest = hash.finish()
+    std.sys.Stdio.write_out(digest)?
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 1 && args[0] == "--pipe" {
+            let block = std.bytes.Bytes.new()
+            let name = std.bytes.Bytes.new()
+            loop {
+                block.clear()
+                let count = std.sys.Stdio.read_in(mut block)?
+                if count == 0 { break }
+                for byte in block.view_of() {
+                    if byte == 0 {
+                        checksum(name.to_str()?)?
+                        name.clear()
+                    } else {
+                        name.push_byte(byte)
+                    }
+                }
+            }
+            return
+        }
+        for path in args {
+            checksum(path)?
+        }
+    }
+}

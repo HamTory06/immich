@@ -9,9 +9,17 @@ RUN set -eu; case "$TARGETARCH" in \
     curl -fsSL --retry 3 "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-$arch.tar.gz" -o /tmp/blood.tar.gz && \
     echo "$sha  /tmp/blood.tar.gz" | sha256sum -c - && mkdir /opt/blood && tar -xzf /tmp/blood.tar.gz -C /opt/blood
 WORKDIR /work/arw
-COPY lib.blood package.blood ./
+COPY lib.blood jpeg.blood package.blood ./
 RUN --network=none blood check && blood test && blood lint && \
     blood build --release --target wasm32-unknown-unknown --emit cdylib -o arw.wasm
 
-FROM scratch
+FROM compiler AS hash-compiler
+WORKDIR /work/hashbench
+COPY hash-bench/main.blood hash-bench/package.blood ./
+RUN --network=none blood check && blood lint && blood build --release -o /tmp/hashbench
+
+FROM scratch AS checksum-benchmark
+COPY --from=hash-compiler /tmp/hashbench /hashbench
+
+FROM scratch AS preview
 COPY --from=compiler /work/arw/arw.wasm /arw.wasm

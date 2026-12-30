@@ -5,20 +5,55 @@ type ArwExports = {
   memory: WebAssembly.Memory;
   __wasm_call_ctors: () => void;
   blood_alloc: (length: number, alignment: number) => number;
+  jpeg_size: (pointer: number, length: number) => number;
   arw_preview: (pointer: number, length: number) => bigint;
 };
 
 const headerSize = 256 * 1024;
 let compiled: WebAssembly.Module | undefined;
 
-function locate(header: Buffer) {
+function createReader(length: number) {
   compiled ??= new WebAssembly.Module(readFileSync(new URL('../../arw.wasm', import.meta.url)));
   const api = new WebAssembly.Instance(compiled).exports as unknown as ArwExports;
   api.__wasm_call_ctors();
-  const pointer = api.blood_alloc(header.length, 16);
+  const pointer = api.blood_alloc(length, 16);
   if (!pointer) {
+    throw new Error('Blood reader allocation failed');
+  }
+  return { api, pointer };
+}
+
+let jpegReader: ReturnType<typeof createReader> | undefined;
+
+export function jpegDimensions(data: Buffer) {
+  if (process.env.IMMICH_BLOOD_JPEG !== 'true' || data.length < 4 || data.readUInt16BE(0) !== 0xffd8) {
     return;
   }
+  try {
+    const limit = 128 * 1024;
+    jpegReader ??= createReader(limit);
+    const { api, pointer } = jpegReader;
+    const view = new Uint8Array(api.memory.buffer, pointer, limit);
+    let copied = 0;
+    for (const size of [4096, limit]) {
+      const length = Math.min(size, data.length);
+      view.set(data.subarray(copied, length), copied);
+      const value = api.jpeg_size(pointer, length);
+      if (value) {
+        return { width: value >>> 16, height: value & 0xffff };
+      }
+      if (length === data.length) {
+        break;
+      }
+      copied = length;
+    }
+  } catch {
+    jpegReader = undefined;
+  }
+}
+
+function locate(header: Buffer) {
+  const { api, pointer } = createReader(header.length);
   new Uint8Array(api.memory.buffer, pointer, header.length).set(header);
   const range = api.arw_preview(pointer, header.length);
   if (range > 0n) {

@@ -3,3 +3,6 @@ run = "docker build --output type=local,dest=dist ."
 
 [tasks.test]
 run = "blood check && blood test && blood lint"
+
+[tasks.build-checksum-benchmark]
+run = "docker build --target checksum-benchmark --output type=local,dest=dist ."
