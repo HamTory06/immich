@@ -33,7 +33,8 @@ try {
     for (const mode of [0, 1]) {
       const t = performance.now();
       let result;
-      process.env.IMMICH_FACE_CONSENSUS = mode ? 'true' : 'false';
+      process.env.IMMICH_FACE_CONSENSUS = 'true';
+      process.env.IMMICH_FACE_STRICT = mode ? 'true' : 'false';
       const handler = {
         databaseRepository: { withLock: (k, fn) => fn() },
         getConfig: () => ({

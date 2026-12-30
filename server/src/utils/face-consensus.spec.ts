@@ -30,4 +30,20 @@ describe('chooseFaceGroup', () => {
       'ambiguous',
     );
   });
+
+  it('holds even a strong match in strict mode if any other group competes', () => {
+    expect(chooseFaceGroup([face('a', 0.1), face('b', 0.39, 'B')], 'src', 0.4, true).state).toBe('ambiguous');
+  });
+
+  it('requires two independent close photos for all but the strongest strict matches', () => {
+    expect(chooseFaceGroup([face('a', 0.2)], 'src', 0.4, true).state).toBe('match');
+    expect(chooseFaceGroup([face('a', 0.21)], 'src', 0.4, true).state).toBe('ambiguous');
+    expect(chooseFaceGroup([face('a', 0.21), face('a', 0.22)], 'src', 0.4, true).state).toBe('ambiguous');
+    expect(chooseFaceGroup([face('a', 0.21), face('b', 0.3)], 'src', 0.4, true).group).toBe('A');
+    expect(chooseFaceGroup([face('a', 0.21), face('b', 0.31)], 'src', 0.4, true).state).toBe('ambiguous');
+  });
+
+  it('never widens the configured limit in strict mode', () => {
+    expect(chooseFaceGroup([face('src', 0.01), face('b', 0.19)], 'src', 0.18, true).state).toBe('none');
+  });
 });

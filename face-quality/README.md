@@ -34,3 +34,20 @@ The test hid the group of each target, reused the deployed search and recognitio
 Agreement among predictions rose from 97.81% to 98.91%. Coverage fell from 81.32% to 75.05%. This is an internal consistency check. It cannot establish true recognition accuracy without independently labeled data.
 
 Run `replay.mjs` with `node --input-type=module -e` in a separate test process from the built server directory. Supply a private JSON array on stdin containing the target face ID in `id` and its current group ID in `g`. The replay exits if a group has changed. Keep IDs, embeddings, crops and credentials out of version control.
+
+## Strict recognition
+
+Set `IMMICH_FACE_STRICT=true` to enable the strict rules, which also activate consensus candidate filtering. Turn this flag off while retaining `IMMICH_FACE_CONSENSUS=true` to restore conservative matching. Both flags are read by the server process.
+
+Any second assigned group among the eligible neighbors vetoes automatic assignment. With a single candidate group, require a distance at most 0.20 or support at distance at most 0.30 from at least two other assets. The configured maximum distance still applies. Ambiguous results stay unassigned, and no new group is created for those conflicts. A face with no assigned neighbors still uses the normal new-group logic. Existing group assignments are untouched.
+
+The current replay compares conservative and strict recognition with writes disabled. The first set informed the stricter rules. The second set used 6,000 different faces sampled from the remaining eligible rows, with no target overlap. People and reference photos may still overlap.
+
+| Sample | Mode | Same group | Different group | No existing group selected |
+|---|---|---:|---:|---:|
+| Original 2,810 | Conservative | 2,086 | 23 | 701 |
+| Original 2,810 | Strict | 1,388 | 0 | 1,422 |
+| Additional 6,000 | Conservative | 4,541 | 28 | 1,431 |
+| Additional 6,000 | Strict | 2,759 | 0 | 3,241 |
+
+The strict policy trades coverage for fewer conflicting assignments. The zero observed disagreements are specific to these samples and do not guarantee correct identity on new photos.

@@ -662,7 +662,8 @@ export class PersonService extends BaseService {
       }
 
       const { ownerId, clusterGroupId } = face.asset;
-      const consensus = process.env.IMMICH_FACE_CONSENSUS === 'true';
+      const strict = process.env.IMMICH_FACE_STRICT === 'true';
+      const consensus = strict || process.env.IMMICH_FACE_CONSENSUS === 'true';
       const { minFaces, maxDistance } = machineLearning.facialRecognition;
       const matches = await this.searchRepository.searchFaces({
         clusterGroupId,
@@ -710,7 +711,7 @@ export class PersonService extends BaseService {
       }
 
       if (consensus && source && personGroupId) {
-        const choice = chooseFaceGroup(candidates, source, maxDistance);
+        const choice = chooseFaceGroup(candidates, source, maxDistance, strict);
         if (choice.state !== 'match') {
           return JobStatus.Skipped;
         }
