@@ -1750,7 +1750,7 @@ describe(PersonService.name, () => {
       mocks.systemMetadata.get.mockResolvedValue({ machineLearning: { facialRecognition: { minFaces: 1 } } });
       mocks.search.searchFaces.mockResolvedValue(faces);
       mocks.person.getFaceForFacialRecognitionJob.mockResolvedValue(getForFacialRecognitionJob(noPerson1, asset));
-      mocks.person.getByGroupId.mockResolvedValue(primaryFace.person!);
+      mocks.person.getGroupForRecognition.mockResolvedValue(primaryFace.person!);
       mocks.person.create.mockResolvedValue(primaryFace.person!);
 
       await sut.handleRecognizeFaces({ id: noPerson1.id });
@@ -1784,7 +1784,7 @@ describe(PersonService.name, () => {
       mocks.systemMetadata.get.mockResolvedValue({ machineLearning: { facialRecognition: { minFaces: 1 } } });
       mocks.search.searchFaces.mockResolvedValue(faces);
       mocks.person.getFaceForFacialRecognitionJob.mockResolvedValue(getForFacialRecognitionJob(noPerson, asset));
-      mocks.person.getByGroupId.mockResolvedValue(face.person!);
+      mocks.person.getGroupForRecognition.mockResolvedValue(face.person!);
       mocks.person.create.mockResolvedValue(face.person!);
 
       await sut.handleRecognizeFaces({ id: noPerson.id });
@@ -1818,7 +1818,7 @@ describe(PersonService.name, () => {
       mocks.systemMetadata.get.mockResolvedValue({ machineLearning: { facialRecognition: { minFaces: 1 } } });
       mocks.search.searchFaces.mockResolvedValue(faces);
       mocks.person.getFaceForFacialRecognitionJob.mockResolvedValue(getForFacialRecognitionJob(noPerson, asset));
-      mocks.person.getByGroupId.mockResolvedValue(faceWithBirthDate.person!);
+      mocks.person.getGroupForRecognition.mockResolvedValue(faceWithBirthDate.person!);
       mocks.person.create.mockResolvedValue(face.person!);
 
       await sut.handleRecognizeFaces({ id: noPerson.id });

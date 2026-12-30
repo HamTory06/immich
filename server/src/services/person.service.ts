@@ -707,7 +707,7 @@ export class PersonService extends BaseService {
       }
 
       if (personGroupId) {
-        const person = await this.personRepository.getByGroupId({ ownerId, personGroupId });
+        const person = await this.personRepository.getGroupForRecognition({ ownerId, personGroupId });
         if (person) {
           this.logger.debug(`Face ${id} matched person ${person.personGroupId}`);
         } else {

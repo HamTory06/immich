@@ -273,7 +273,9 @@ export class StorageRepository {
   }
 
   async *walkOrdered({ pathsToCrawl, exclusionPatterns, includeHidden }: CrawlOptionsDto): AsyncGenerator<WalkedFiles> {
+    const threads = Number(process.env.IMMICH_LIBRARY_SCAN_THREADS);
     for await (const { files, modified, errors } of walkOrdered({
+      threads: Number.isInteger(threads) && threads > 0 && threads <= 32 ? threads : undefined,
       paths: pathsToCrawl,
       exclusionPatterns,
       includeHidden,

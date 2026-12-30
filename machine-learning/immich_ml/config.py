@@ -68,6 +68,7 @@ class Settings(BaseSettings):
     request_threads: int = os.cpu_count() or 4
     model_inter_op_threads: int = 0
     model_intra_op_threads: int = 0
+    face_threads: int = Field(default=2, ge=1, le=32)
     model_arena: bool = True
     ann: bool = True
     ann_fp16_turbo: bool = False

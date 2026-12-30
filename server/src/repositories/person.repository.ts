@@ -595,6 +595,15 @@ export class PersonRepository {
   }
 
   @GenerateSql({ params: [{ ownerId: DummyValue.UUID, personGroupId: DummyValue.UUID }] })
+  getGroupForRecognition({ ownerId, personGroupId }: PersonId) {
+    return this.db
+      .selectFrom('person')
+      .select('personGroupId')
+      .where('personGroupId', '=', personGroupId)
+      .where('ownerId', '=', ownerId)
+      .executeTakeFirst();
+  }
+
   getByGroupId({ ownerId, personGroupId }: PersonId) {
     return this.db
       .selectFrom('person')

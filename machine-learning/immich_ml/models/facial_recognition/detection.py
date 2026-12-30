@@ -2,6 +2,7 @@ import numpy as np
 from immich_model.constants import FACE_DETECTION_SIZE as DET_SIZE
 from numpy.typing import NDArray
 
+from immich_ml.config import settings
 from immich_ml.models.base import InferenceModel
 from immich_ml.models.transforms import decode_pil, letterbox, normalize, widen
 from immich_ml.schemas import FaceDetectionOptions, FaceDetectionOutput, ModelSource, ModelTask, ModelType, Shape
@@ -11,6 +12,7 @@ from ._ops import decode_scrfd, nms
 
 
 class FaceDetector(InferenceModel[FaceDetectionOptions]):
+    threads = settings.face_threads
     depends = []
     identity = (ModelType.DETECTION, ModelTask.FACIAL_RECOGNITION)
     sources = (ModelSource.INSIGHTFACE,)

@@ -22,6 +22,7 @@ from ._ops import ALIGNED_SIZE, align_face
 
 
 class FaceRecognizer(InferenceModel[FaceRecognitionOptions]):
+    threads = settings.face_threads
     depends = [(ModelType.DETECTION, ModelTask.FACIAL_RECOGNITION)]
     identity = (ModelType.RECOGNITION, ModelTask.FACIAL_RECOGNITION)
     sources = (ModelSource.INSIGHTFACE,)
