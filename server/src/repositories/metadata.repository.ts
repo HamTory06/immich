@@ -189,6 +189,7 @@ export const exiftoolOptions: Partial<ExifToolOptions> = {
 @Injectable()
 export class MetadataRepository {
   private exiftool = new ExifTool(exiftoolOptions);
+  private videoTool?: ExifTool;
 
   constructor(private logger: LoggingRepository) {
     this.logger.setContext(MetadataRepository.name);
@@ -199,13 +200,21 @@ export class MetadataRepository {
   }
 
   async teardown() {
-    await this.exiftool.end();
+    await Promise.all([this.exiftool.end(), this.videoTool?.end()]);
   }
 
   readTags(path: string): Promise<ImmichTags> {
     const options: ReadTaskOptions | undefined = mimeTypes.isVideo(path) ? { readArgs: ['-ee'] } : undefined;
 
-    return this.exiftool.read(path, options).catch((error) => {
+    const useVideoTool = options && process.env.IMMICH_STAGE_NAS_VIDEO === 'true';
+    if (useVideoTool) {
+      this.videoTool ??= new ExifTool({ ...exiftoolOptions, maxProcs: 2, taskTimeoutMillis: 20 * 60 * 1000 });
+    }
+    const tool = useVideoTool && this.videoTool ? this.videoTool : this.exiftool;
+    return tool.read(path, options).catch((error) => {
+      if (useVideoTool && /timeout/i.test(String(error))) {
+        throw error;
+      }
       this.logger.warn(`Error reading exif data (${path}): ${error}\n${error?.stack}`);
       return {};
     }) as Promise<ImmichTags>;

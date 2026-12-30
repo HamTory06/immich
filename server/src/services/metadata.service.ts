@@ -25,6 +25,7 @@ import {
 import type { ArgOf } from 'src/repositories/event.repository.js';
 import { ReverseGeocodeResult } from 'src/repositories/map.repository.js';
 import { ImmichTags } from 'src/repositories/metadata.repository.js';
+import { withVideoStage } from 'src/repositories/video-stage.js';
 import { AssetExifTable } from 'src/schema/tables/asset-exif.table.js';
 import { AssetFaceTable } from 'src/schema/tables/asset-face.table.js';
 import { BaseService } from 'src/services/base.service.js';
@@ -238,7 +239,9 @@ export class MetadataService extends BaseService {
 
     const isRaw = asset.type === AssetType.Image && mimeTypes.isRaw(asset.originalPath);
     const [exifResult, stats, dimensions] = await Promise.all([
-      this.getExifTags(asset),
+      asset.type === AssetType.Video
+        ? withVideoStage(asset.originalPath, (originalPath) => this.getExifTags({ ...asset, originalPath }))
+        : this.getExifTags(asset),
       this.storageRepository.stat(asset.originalPath),
       // The EXIF dimensions of RAW files are unreliable as they can hold the size of a preview or padding
       isRaw ? this.mediaRepository.getImageMetadata(asset.originalPath).catch(() => null) : null,
@@ -564,11 +567,15 @@ export class MetadataService extends BaseService {
     const { sidecarFile } = getAssetFiles(asset.files);
     const shouldProbe = asset.type === AssetType.Video || asset.originalPath.toLowerCase().endsWith('.gif');
 
-    const [mediaTags, sidecarTags, videoResult] = await Promise.all([
+    const tasks = [
       this.metadataRepository.readTags(asset.originalPath),
       sidecarFile ? this.metadataRepository.readTags(sidecarFile.path) : null,
       shouldProbe ? this.getVideoTags(asset.originalPath) : null,
-    ]);
+    ] as const;
+    const [mediaTags, sidecarTags, videoResult] = await Promise.all(tasks).catch(async (error: unknown) => {
+      await Promise.allSettled(tasks);
+      throw error;
+    });
 
     // prefer dates from sidecar tags
     if (sidecarTags) {
