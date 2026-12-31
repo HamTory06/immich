@@ -68,3 +68,20 @@ Single-photo acceptance remains at 0.20. The existing two-photo rule at 0.30 sti
 | Final 10,000 | 4,487 | 0 | 4,632 | 0 |
 
 The original 8,810 targets were replayed against the current index. Strict-only coverage was 47.12% versus 48.79%. The first five sets informed development. The final 10,000 targets were held back until the last rule was fixed. The additional sets used a stable hash ordering of other visible assigned machine-learning faces. There was no target ID overlap. The library, people and reference photos can overlap. The replay uses current stored groups as a proxy and makes no writes. Total coverage was 45.51% versus 47.15%. These figures do not measure ground-truth identity or guarantee future agreement.
+
+## Additional support and crowded searches
+
+Enable `IMMICH_FACE_CORROBORATE=true` with both strict and multiview enabled. Disable just this flag to revert. The current replay now compares multiview against this additional rule. Earlier results above correspond to the replay version at each release.
+
+One matching picture still requires distance at most 0.20. Each other asset contributes only its nearest eligible face. If fewer than twelve distinct reference photos are present, the additional rule accepts two references within 0.26 and 0.40 respectively, or 0.29 and 0.36. It can also use five references with the nearest within 0.32, third within 0.35 and fifth within 0.38. The configured maximum distance always caps the eligible pool.
+
+When twelve distinct reference photos fill the available neighbor slots, weaker matches need three photos within 0.30 or a pair within 0.30 whose closest distance is at most 0.25 or whose distances differ by at most 0.03. Competing groups, same-photo conflicts and the wider rival search remain guarded.
+
+| Evaluation set | Previous assignments | Previous disagreements | New assignments | New disagreements |
+|---|---:|---:|---:|---:|
+| Original 48,810 | 23,031 | 0 | 23,432 | 0 |
+| Additional 40,000 | 18,853 | 4 | 19,220 | 0 |
+| Final 10,000 | 4,829 | 1 | 4,907 | 0 |
+| Combined 98,810 | 46,713 | 5 | 47,559 | 0 |
+
+The first two sets informed development. The last 10,000 target IDs were disjoint and first evaluated after the rule was fixed. Groups and reference pictures may overlap. Existing labels were hidden from the match decision for each target and compared afterwards. This measures agreement with stored groups, not independently verified identities. The previous policy was rerun on the current library, so its baseline differs slightly from older measurements. No existing labels were rewritten by the replay.

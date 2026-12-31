@@ -712,7 +712,8 @@ export class PersonService extends BaseService {
       }
 
       if (consensus && source && personGroupId) {
-        const choice = chooseFaceGroup(candidates, source, maxDistance, strict, multiview);
+        const corroborate = multiview && process.env.IMMICH_FACE_CORROBORATE === 'true';
+        const choice = chooseFaceGroup(candidates, source, maxDistance, strict, multiview, corroborate);
         if (choice.state !== 'match') {
           return JobStatus.Skipped;
         }
