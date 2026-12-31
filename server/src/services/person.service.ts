@@ -663,6 +663,7 @@ export class PersonService extends BaseService {
 
       const { ownerId, clusterGroupId } = face.asset;
       const strict = process.env.IMMICH_FACE_STRICT === 'true';
+      const multiview = strict && process.env.IMMICH_FACE_MULTIVIEW === 'true';
       const consensus = strict || process.env.IMMICH_FACE_CONSENSUS === 'true';
       const { minFaces, maxDistance } = machineLearning.facialRecognition;
       const matches = await this.searchRepository.searchFaces({
@@ -711,9 +712,25 @@ export class PersonService extends BaseService {
       }
 
       if (consensus && source && personGroupId) {
-        const choice = chooseFaceGroup(candidates, source, maxDistance, strict);
+        const choice = chooseFaceGroup(candidates, source, maxDistance, strict, multiview);
         if (choice.state !== 'match') {
           return JobStatus.Skipped;
+        }
+        const neighbors = candidates.filter((m) => m.assetId !== source);
+        if (multiview && neighbors.length >= 12 && neighbors.every((m) => m.distance > 0.2)) {
+          const nearest = Math.min(...neighbors.filter((m) => m.personGroupId).map((m) => m.distance));
+          const nearby = await this.searchRepository.searchFaces({
+            clusterGroupId,
+            embedding: face.faceSearch.embedding,
+            maxDistance: Math.min(maxDistance, nearest + 0.1),
+            numResults: 65,
+            hasPerson: true,
+            consensus: true,
+            minBirthDate: new Date(face.asset.fileCreatedAt),
+          });
+          if (nearby.some((m) => m.assetId !== source && m.personGroupId && m.personGroupId !== choice.group)) {
+            return JobStatus.Skipped;
+          }
         }
         personGroupId = choice.group;
       }

@@ -34,7 +34,8 @@ try {
       const t = performance.now();
       let result;
       process.env.IMMICH_FACE_CONSENSUS = 'true';
-      process.env.IMMICH_FACE_STRICT = mode ? 'true' : 'false';
+      process.env.IMMICH_FACE_STRICT = 'true';
+      process.env.IMMICH_FACE_MULTIVIEW = mode ? 'true' : 'false';
       const handler = {
         databaseRepository: { withLock: (k, fn) => fn() },
         getConfig: () => ({

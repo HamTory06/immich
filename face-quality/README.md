@@ -51,3 +51,20 @@ The current replay compares conservative and strict recognition with writes disa
 | Additional 6,000 | Strict | 2,759 | 0 | 3,241 |
 
 The strict policy trades coverage for fewer conflicting assignments. The zero observed disagreements are specific to these samples and do not guarantee correct identity on new photos.
+
+## Multiview matching within strict mode
+
+Set `IMMICH_FACE_MULTIVIEW=true` alongside `IMMICH_FACE_STRICT=true`. Disabling the multiview flag restores the strict-only policy. The current replay compares these two modes.
+
+Single-photo acceptance remains at 0.20. The existing two-photo rule at 0.30 still applies. When all eligible neighbors agree, a previously held face may also qualify using two distinct other assets with a mean distance at most 0.30 or three within 0.32. The closest two distances must be within 0.06 for either additional rule. When twelve or more neighbors fill the search and none is within 0.20, up to 65 assigned hits are checked for another group within 0.10 of the closest assigned distance, capped at the configured maximum. A competing group vetoes the assignment. The same-photo guard still runs.
+
+| Replay | Strict assigned | Strict disagreements | Multiview assigned | Multiview disagreements |
+|---|---:|---:|---:|---:|
+| Original 2,810 | 1,388 | 0 | 1,422 | 0 |
+| Original 6,000 | 2,763 | 0 | 2,876 | 0 |
+| Additional 10,000 A | 4,512 | 1 | 4,695 | 0 |
+| Additional 10,000 B | 4,490 | 1 | 4,663 | 0 |
+| Additional 10,000 C | 4,571 | 0 | 4,727 | 0 |
+| Final 10,000 | 4,487 | 0 | 4,632 | 0 |
+
+The original 8,810 targets were replayed against the current index. Strict-only coverage was 47.12% versus 48.79%. The first five sets informed development. The final 10,000 targets were held back until the last rule was fixed. The additional sets used a stable hash ordering of other visible assigned machine-learning faces. There was no target ID overlap. The library, people and reference photos can overlap. The replay uses current stored groups as a proxy and makes no writes. Total coverage was 45.51% versus 47.15%. These figures do not measure ground-truth identity or guarantee future agreement.

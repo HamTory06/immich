@@ -46,4 +46,31 @@ describe('chooseFaceGroup', () => {
   it('never widens the configured limit in strict mode', () => {
     expect(chooseFaceGroup([face('src', 0.01), face('b', 0.19)], 'src', 0.18, true).state).toBe('none');
   });
+
+  it('accepts a balanced pair or three close assets only when multiview is enabled', () => {
+    const pair = [face('a', 0.27), face('b', 0.32)];
+    const triple = [face('a', 0.31), face('b', 0.31), face('c', 0.32)];
+    const reinforced = [face('a', 0.28), face('b', 0.33), face('c', 0.35)];
+    for (const matches of [pair, triple, reinforced]) {
+      expect(chooseFaceGroup(matches, 'src', 0.4, true).state).toBe('ambiguous');
+      expect(chooseFaceGroup(matches, 'src', 0.4, true, true).group).toBe('A');
+    }
+  });
+
+  it('ignores duplicates, the source asset and candidates outside the limit', () => {
+    const repeated = [face('a', 0.31), face('a', 0.31), face('b', 0.32), face('src', 0.01)];
+    expect(chooseFaceGroup(repeated, 'src', 0.4, true, true).state).toBe('ambiguous');
+    expect(chooseFaceGroup([face('a', 0.26), face('b', 0.31)], 'src', 0.3, true, true).state).toBe('ambiguous');
+  });
+
+  it('rejects uneven support, competing groups and weak single neighbors', () => {
+    for (const matches of [
+      [face('a', 0.21)],
+      [face('a', 0.23), face('b', 0.31), face('c', 0.32)],
+      [face('a', 0.25), face('b', 0.3), face('c', 0.39, 'B')],
+      [face('a', 0.31), face('b', 0.31), face('c', 0.33)],
+    ]) {
+      expect(chooseFaceGroup(matches, 'src', 0.4, true, true).state).toBe('ambiguous');
+    }
+  });
 });
